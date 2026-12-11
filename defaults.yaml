@@ -6,7 +6,7 @@
 #   - lists REPLACE the default list entirely;
 #   - unknown keys are an error (to catch typos), except inside free-form maps
 #     (dependencies.apt, dependencies.ros, extra.env, extra.dockerfile_env,
-#     bash.aliases, editor.settings) whose keys are yours to choose.
+#     extra.sysctls, bash.aliases, editor.settings) whose keys are yours to choose.
 #
 # Relative paths chain from your config file:
 #   output.root, rosdep.rules_file   relative to the directory of your config file
@@ -96,6 +96,13 @@ extra:                              # escape hatches (all empty by default)
   # Build-time ENV lines in the Dockerfile (baked into the image, visible to later RUN steps).
   #   dockerfile_env: {VENDOR_SDK_ROOT: /opt/vendor_sdk}
   dockerfile_env: {}
+  # Network kernel parameters (net.* only) for the container: compose `sysctls:`.
+  # Docker only sets them in a container with its own network namespace: mac-vnc,
+  # windows-wslg, and the Linux variants only if host.network_mode isn't `host`.
+  # With host networking the container uses the host's values; set those on the
+  # host (/etc/sysctl.d). E.g. bigger socket buffers, so Cyclone DDS doesn't drop images:
+  #   sysctls: {net.core.rmem_default: 26214400, net.core.rmem_max: 26214400}
+  sysctls: {}
 
 rosdep:
   # Custom rosdep rules, copied into Docker/ and registered in the image.

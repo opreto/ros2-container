@@ -31,3 +31,11 @@ services:
 {% if host.hardware_access %}
     privileged: true
 {% endif %}
+{% if linux_sysctls %}
+
+    # Network kernel parameters (extra.sysctls), set in the container's own network namespace
+    sysctls:
+{% for key, value in linux_sysctls.items() %}
+      {{ key }}: {{ value | quote }}
+{% endfor %}
+{% endif %}

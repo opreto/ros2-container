@@ -20,3 +20,11 @@ services:
 
     # Host shared memory: helps Gazebo/RViz with shared-memory transport and large point clouds
     ipc: host
+{% if extra.sysctls %}
+
+    # Network kernel parameters (extra.sysctls), set in the container's own network namespace
+    sysctls:
+{% for key, value in extra.sysctls.items() %}
+      {{ key }}: {{ value | quote }}
+{% endfor %}
+{% endif %}
