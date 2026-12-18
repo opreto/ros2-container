@@ -53,11 +53,14 @@ config only needs the settings it changes; the rest come from [defaults.yaml](de
 - **Merging:** maps (including the named dependency groups) merge over the defaults; lists replace them. Unknown keys are an error.
 - **Dependencies:** each group in `dependencies.apt` and `dependencies.ros` becomes one cached `RUN` layer. ROS packages use short names (`robot_state_publisher` becomes `ros-<distro>-robot-state-publisher`).
 - **Escape hatches:** `extra.volumes`, `extra.env`, `extra.devices`, `extra.run` (raw Dockerfile steps), `extra.dockerfile_env`, `extra.sysctls` and `rosdep.rules_file`.
-- **Network sysctls** (`extra.sysctls`, `net.*` only) are set per container where it has its own network namespace: `mac-vnc`, `windows-wslg`, and the Linux variants only if `host.network_mode` isn't `host`. Docker refuses `net.*` sysctls with host networking, so there the container uses the host's values: set them on the host in `/etc/sysctl.d`. For example, Cyclone DDS needs bigger socket buffers to pass camera images between processes without dropping them:
-  ```yaml
-  extra:
-    sysctls: {net.core.rmem_default: 26214400, net.core.rmem_max: 26214400}
-  ```
+- **Network sysctls** (`extra.sysctls`, `net.*` only):
+  - They are set per container where it has its own network namespace: `mac-vnc`, `windows-wslg`, and the Linux variants only if `host.network_mode` isn't `host`.
+  - Docker refuses `net.*` sysctls with host networking, so there the container uses the host's values. Set them on the host in `/etc/sysctl.d`.
+  - For example, Cyclone DDS needs bigger socket buffers to pass camera images between processes without dropping them:
+    ```yaml
+    extra:
+      sysctls: {net.core.rmem_default: 26214400, net.core.rmem_max: 26214400}
+    ```
 - **Hardware access** is off by default. List specific devices in `extra.devices` (they must exist when the container starts), or set `host.hardware_access: true` for privileged mode and the host's whole `/dev`, which handles hot-plugged USB but also exposes raw disks.
 - **Layered configs:** `generate.sh -c base.yaml -c robot.yaml` merges the files left to right, so projects can share a base config.
 - **Relative paths** chain from the config file; the header of your config (and of [defaults.yaml](defaults.yaml)) explains how. Usually they are all `.`, meaning the config, the generated folders and the colcon workspace are all at the repo root.
