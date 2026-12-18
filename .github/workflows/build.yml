@@ -100,22 +100,21 @@ jobs:
         run: /opt/ros2-container/scripts/colcon_test.sh
 
   # Generator tests (pytest) run on the runner itself and don't need the dev image.
-  # Uncomment when the first tests are added.
-  # tests:
-  #   runs-on: ubuntu-24.04
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-  #
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: "3.12"
-  #
-  #     - name: Install dependencies
-  #       run: pip install -r requirements.txt pytest
-  #
-  #     - name: Run tests
-  #       run: pytest
+  tests:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Run tests
+        run: pytest

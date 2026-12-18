@@ -24,6 +24,7 @@ FREEFORM_KEYS = {
     "dependencies.ros",
     "extra.env",
     "extra.dockerfile_env",
+    "extra.sysctls",
     "bash.aliases",
     "editor.settings",
 }
@@ -114,6 +115,22 @@ def _validate(data: dict, defaults: dict) -> None:
     unknown = set(data["editor"]["editors"]) - EDITORS
     if unknown:
         raise ConfigError(f"Unknown editor(s) {sorted(unknown)}; choose from {sorted(EDITORS)}")
+    _validate_sysctls(data["extra"]["sysctls"])
+
+
+def _validate_sysctls(sysctls: dict) -> None:
+    """Only net.* sysctls: the overlays set them where the container has its own network namespace.
+
+    Docker refuses the other namespaced ones (kernel.shm*, kernel.msg*, kernel.sem, fs.mqueue.*) with
+    `ipc: host`, which compose.vnc.yml uses, and refuses every sysctl that isn't namespaced.
+    """
+    if not isinstance(sysctls, dict):
+        raise ConfigError(f"extra.sysctls must be a map of sysctl: value, got {sysctls!r}")
+    for key, value in sysctls.items():
+        if not str(key).startswith("net."):
+            raise ConfigError(f"extra.sysctls: {key!r} is not a net.* sysctl; only network sysctls are supported")
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            raise ConfigError(f"extra.sysctls.{key} must be a number or string, got {value!r}")
 
 
 def _check_known_keys(data: dict, defaults: dict, prefix: str) -> None:

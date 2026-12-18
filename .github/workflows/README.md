@@ -10,7 +10,7 @@ describes: [`build-dev-image`](../actions/build-dev-image/action.yml) generates 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | [`validate-pr.yml`](validate-pr.yml) | Every PR update | Checks that the title starts with `ROS-<number>: ` and the description isn't empty. |
-| [`build.yml`](build.yml) | Every PR update | Runs `colcon_build.sh` and `colcon_test.sh` on an empty workspace inside the dev image. |
+| [`build.yml`](build.yml) | Every PR update | Runs `colcon_build.sh` and `colcon_test.sh` on an empty workspace inside the dev image, and the generator tests (`pytest`) on the runner. |
 | [`publish-dev-image.yml`](publish-dev-image.yml) | Generator changes merged to `main`; manual | Rebuilds the image as `latest-stable`, then deletes the image it replaced. |
 | [`cleanup-pr-image.yml`](cleanup-pr-image.yml) | PR closed; after publishing; manual | Deletes the PR's image and any untagged (replaced) images. |
 
@@ -33,7 +33,7 @@ commit and rebuild it locally.
 `latest-stable` doesn't exist until `publish-dev-image.yml` first runs on `main`. Until then, PRs
 without generator changes have no image to run in, so run **Publish Dev Image** manually once.
 
-## Adding tests
+## Generator tests
 
-`build.yml` has a commented-out `tests` job for generator tests (`pytest`). It runs on the runner,
-not in the dev image. Uncomment it when the first tests are added.
+The `tests` job in `build.yml` runs `pytest` on the runner, not in the dev image. Tests live in
+[`tests/`](../../tests); run them locally with `pip install -r requirements.txt pytest && pytest`.

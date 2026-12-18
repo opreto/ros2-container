@@ -49,6 +49,8 @@ def build(cfg: Config) -> dict:
         "rosdep_rules": (cfg.config_dir / d["rosdep"]["rules_file"]).read_text() if d["rosdep"]["rules_file"] else None,
         "variants": enabled_variants,
         "overlays": sorted({o for v in enabled_variants for o in v.overlays}),
+        # extra.sysctls for compose.linux.yml; compose.vnc.yml and compose.wslg.yml always have their own network namespace.
+        "linux_sysctls": {} if _shares_netns(d["host"]["network_mode"]) else d["extra"]["sysctls"],
         "devcontainers": _devcontainers(d, enabled_variants, root / ".devcontainer", docker_dir, post_create),
         "vscode_settings": _vscode_settings(d, ros_ws),
     }
@@ -95,6 +97,11 @@ def _vscode_settings(d: dict, ros_ws: str) -> dict:
         "clangd.arguments": [f"--compile-commands-dir={ros_ws}"],
     }
     return deep_merge(base, d["editor"]["settings"])
+
+
+def _shares_netns(network_mode: str | None) -> bool:
+    """Whether compose's network_mode joins another network namespace, where Docker refuses net.* sysctls."""
+    return bool(network_mode) and (network_mode == "host" or network_mode.startswith(("container:", "service:")))
 
 
 def _ros_package(distro: str, name: str) -> str:
